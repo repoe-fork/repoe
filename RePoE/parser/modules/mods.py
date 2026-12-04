@@ -60,8 +60,8 @@ def _convert_granted_effects(granted_effects_per_level: List[DatRecord]) -> List
 def _granted_effect_lines(mod: DatRecord, client_strings: Dict[str, str]) -> List[str]:
     # Since 3.30 the stat descriptions no longer word a mod's granted skills and supports (the local_display_* stats
     # are left at 0). The client words them from the granted effect with these ClientStrings instead, on mods with
-    # Flag1 set: "Grants Level {1} {0}", or "Grants {0}" for an effect that cannot be supported.
-    if not mod["Flag1"]:
+    # DisplayGrantedEffects set: "Grants Level {1} {0}", or "Grants {0}" for an effect that cannot be supported.
+    if not mod["DisplayGrantedEffects"]:
         return []
     lines = []
     for gepl in mod["GrantedEffectsPerLevelKeys"] or []:
