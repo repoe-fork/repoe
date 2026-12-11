@@ -71,6 +71,9 @@ def _convert_flask_properties(flask_row: Optional[DatRecord], properties: Dict[s
 
 
 def _convert_flask_buff(flask_row: Optional[DatRecord], item_object: Dict[str, Any]) -> None:
+    # 1.0.0.1 Flasks no longer have a BuffDefinition column
+    if flask_row is not None and "BuffDefinition" not in flask_row.parent.columns_all:
+        return None
     if flask_row is None or flask_row["BuffDefinitionsKey"] is None:
         return None
     stats_values = zip(flask_row["BuffDefinitionsKey"]["StatsKeys"], flask_row["BuffStatValues"])
