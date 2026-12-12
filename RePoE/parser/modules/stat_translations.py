@@ -1,7 +1,7 @@
 import json
 import re
 from collections import defaultdict
-from typing import Any, Dict, Iterator, List, Set, Tuple, Union
+from typing import Any, Dict, Iterator, List, Optional, Set, Tuple, Union
 from urllib.request import urlopen, Request
 
 from PyPoE.poe.file.file_system import FileSystem
@@ -34,6 +34,17 @@ TRADE_STAT_SUFFIXES = {
     " (Legacy)": lambda ids: any(id.startswith("old_do_not_use") for id in ids),
     " (Staves)": lambda ids: ids == ["staff_block_%"],
 }
+
+
+def _client_string_id(tr: Translation) -> Optional[str]:
+    """
+    The ClientStrings.dat64 id a custom translation takes its text from, if any (PyPoE's custom
+    descriptions mark these stats with the custom_client_string handler).
+    """
+    for s in tr.get_language("English").strings:
+        if "custom_client_string" in s.quantifier.string_handlers:
+            return s.quantifier.string_handlers["custom_client_string"][0]
+    return None
 
 
 class stat_translations(Parser_Module):
@@ -104,11 +115,12 @@ class stat_translations(Parser_Module):
             def placeholder(*_):
                 return "#"
 
-            trade_format, _, _, extra_strings, _ = s.format_string(
+            formatted = s.format_string(
                 [1 for _ in s.translation.ids],
                 [False for _ in s.translation.ids],
                 use_placeholder=placeholder,
             )
+            trade_format, extra_strings = formatted.string, formatted.extra_strings
             trade_format = self._disambiguate(trade_format, s.translation.ids)
             for i in range(2):
                 if i:
@@ -133,7 +145,7 @@ class stat_translations(Parser_Module):
                 string=s.as_format_string,
                 format=tags,
                 index_handlers=self._convert_handlers(n_ids, s.quantifier.index_handlers),
-                reminder_text=next(iter(extra_strings.values())) if extra_strings else None,
+                reminder_text=extra_strings.get("reminderstring"),
             )
             if "markup" in s.quantifier.string_handlers:
                 value.is_markup = True
@@ -247,7 +259,8 @@ class stat_translations(Parser_Module):
         root.reverse()
         for tr in custom_translations:
             id_str = " ".join(tr.ids)
-            if id_str in previous:
+            # Stats worded by a client string are written to stats_by_file below instead
+            if id_str in previous or _client_string_id(tr):
                 continue
             previous.add(id_str)
             result = self._convert(tr)
@@ -344,9 +357,12 @@ class stat_translations(Parser_Module):
                 print("Error processing file", in_file, e)
                 raise
         clientstrings = self.relational_reader["ClientStrings.dat64"]
-        for stat, stringid in list(tf._CLIENT_STRINGS_LOOKUP.items()) + [
-            ("", "StatDescripotionTreeExpansionJewelGrantedSmallStat")
-        ]:
+        client_string_stats = []
+        for tr in get_custom_translation_file().translations:
+            stringid = _client_string_id(tr)
+            if stringid:
+                client_string_stats.append((tr.ids[0], stringid))
+        for stat, stringid in client_string_stats + [("", "StatDescripotionTreeExpansionJewelGrantedSmallStat")]:
             clientstring: str = clientstrings.index["Id"][stringid]["Text"]
             tokens = intersperse(clientstring.split("{0}"), stat)
             self.lookup.root[clientstring] = stats_by_file.Stat(

@@ -92,11 +92,12 @@ class stat_translations(Parser_Module):
             def placeholder(*_):
                 return "#"
 
-            trade_format, _, _, extra_strings, _ = s.format_string(
+            formatted = s.format_string(
                 [-1 for _ in s.translation.ids],
                 [False for _ in s.translation.ids],
                 use_placeholder=placeholder,
             )
+            trade_format, extra_strings = formatted.string, formatted.extra_strings
             for i in range(2):
                 if i:
                     trade_format = re.sub(r"\[(?:[^|\]]+\|)?([^]]+)]", r"\1", trade_format)
@@ -119,7 +120,7 @@ class stat_translations(Parser_Module):
                 string=s.as_format_string,
                 format=tags,
                 index_handlers=self._convert_handlers(n_ids, s.quantifier.index_handlers),
-                reminder_text=next(iter(extra_strings.values())) if extra_strings else None,
+                reminder_text=extra_strings.get("reminderstring"),
             )
             if "markup" in s.quantifier.string_handlers:
                 value.is_markup = True
