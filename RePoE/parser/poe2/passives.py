@@ -10,7 +10,6 @@ PASSIVE_COLS = {
     "PassiveSkillGraphId": "hash",
     "Name": "name",
     "FlavourText": "flavour_text",
-    "ReminderTextKeys": "reminder_text",
     "SkillPointsGranted": "skill_points",
     "IsKeystone": "is_keystone",
     "IsNotable": "is_notable",
