@@ -110,7 +110,6 @@ class mods(Parser_Module):
                 "generation_weights": _convert_generation_weights(mod["GenerationWeight"]),
                 "grants_effects": _convert_granted_effects(mod["GrantedEffectsPerLevel"]),
                 "grants_skill_gems": granted_skill_gems.get(mod.rowid, []),
-                "is_essence_only": mod["IsEssenceOnlyModifier"] > 0,
                 "adds_tags": _convert_tags_keys(mod["Tags"]),
                 "implicit_tags": _convert_tags_keys(mod["ImplicitTags"]),
                 "gold_value": price["Value"] if price else None,

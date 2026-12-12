@@ -70,18 +70,6 @@ def _convert_flask_properties(flask_row: Optional[DatRecord], properties: Dict[s
     _add_if_greater_zero(flask_row["RecoveryTime"], "duration", properties)
 
 
-def _convert_flask_buff(flask_row: Optional[DatRecord], item_object: Dict[str, Any]) -> None:
-    if flask_row is None or flask_row["BuffDefinitionsKey"] is None:
-        return None
-    stats_values = zip(flask_row["BuffDefinitionsKey"]["StatsKeys"], flask_row["BuffStatValues"])
-    item_object["grants_buff"] = {
-        "id": flask_row["BuffDefinitionsKey"]["Id"],
-        "stats": {},
-    }
-    for stat, value in stats_values:
-        item_object["grants_buff"]["stats"][stat["Id"]] = value
-
-
 def _convert_flask_charge_properties(flask_row: Optional[DatRecord], properties: Dict[str, Any]) -> None:
     if flask_row is None:
         return
@@ -194,7 +182,6 @@ class base_items(Parser_Module):
                     mod_domain.name.lower() if mod_domain and mod_domain.name != "MODS_DISALLOWED" else "undefined"
                 ),
             }
-            _convert_flask_buff(flask_types[item_id], result)
             _convert_inherent_skills(item_id, item_skills, result)
             root[item_id] = result
             if item_class:
