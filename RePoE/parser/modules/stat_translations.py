@@ -53,9 +53,9 @@ class stat_translations(Parser_Module):
         for tag, tag_type in zip(tags, tags_types):
             if tag >= n_ids:
                 continue
-            if tag_type in ["+", "+d"]:
+            if tag_type in ["+", "+d", "+%"]:
                 f[tag] = "+#"
-            elif tag_type == "d":
+            elif tag_type in ["d", "-d"]:
                 f[tag] = "#"
             elif tag_type == "":
                 f[tag] = "#"
