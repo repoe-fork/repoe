@@ -104,11 +104,13 @@ class stat_translations(Parser_Module):
             def placeholder(*_):
                 return "#"
 
-            trade_format, _, _, extra_strings, _ = s.format_string(
+            result = s.format_string(
                 [1 for _ in s.translation.ids],
                 [False for _ in s.translation.ids],
                 use_placeholder=placeholder,
             )
+            trade_format = result.string
+            extra_strings = result.extra_strings
             trade_format = self._disambiguate(trade_format, s.translation.ids)
             for i in range(2):
                 if i:
