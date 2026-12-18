@@ -243,8 +243,8 @@ class GemConverter:
         r = {}
         if gepl["Cooldown"] > 0:
             r["cooldown"] = gepl["Cooldown"]
-            cooldown_bypass_type = COOLDOWN_BYPASS_TYPES(gepl["CooldownBypassType"])
-            if cooldown_bypass_type is not COOLDOWN_BYPASS_TYPES.NONE:
+            if gepl["CooldownBypassType"] in COOLDOWN_BYPASS_TYPES:
+                cooldown_bypass_type = COOLDOWN_BYPASS_TYPES(gepl["CooldownBypassType"])
                 r["cooldown_bypass_type"] = cooldown_bypass_type.name.lower()
         if gepl["StoredUses"] > 0:
             r["stored_uses"] = gepl["StoredUses"]
