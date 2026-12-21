@@ -140,7 +140,10 @@ class stat_translations(Parser_Module):
             return value
         except Exception as e:
             print("Error processing stat", s, e)
-            raise
+            if self.language == "English":
+                raise
+            # Other languages have worse qa than english, ignoring them to simplify automation
+            return None
 
     def _disambiguate(self, trade_format: str, ids: list[str]) -> str:
         for suffix, is_variant in TRADE_STAT_SUFFIXES.items():
