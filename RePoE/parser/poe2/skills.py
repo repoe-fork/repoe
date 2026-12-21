@@ -257,6 +257,9 @@ class GemConverter:
                 r["costs"][cost_type["Id"]] = cost_amount
             if gepl["AttackSpeedMultiplier"] != 0:
                 r["attack_speed_multiplier"] = gepl["AttackSpeedMultiplier"]
+            # Skills with their own attack time, e.g. Worldcutter (2666 ms)
+            if gepl["AttackTime"] != 0:
+                r["attack_time"] = gepl["AttackTime"]
             if gepl["VaalSouls"] > 0:
                 r["vaal"] = {"souls": gepl["VaalSouls"], "stored_uses": gepl["VaalStoredUses"]}
 
