@@ -9,20 +9,20 @@ class lab_layout(Parser_Module):
         result = {
             row["Id"]: {
                 "group": row["ExclusionGroup"]["Id"] if row["ExclusionGroup"] else None,
-                "difficulty": row["Unknown0"],
-                "section": row["Unknown2"],
+                "difficulty": row["Difficulty"],
+                "section": row["Section"],
                 "rooms": [
                     {
                         "row_id": room.rowid,
-                        "x": room["Float0"],
-                        "y": room["Float1"],
+                        "x": room["X"],
+                        "y": room["Y"],
                         "connections": [conn.rowid for conn in room["LabyrinthSectionLayoutKeys"]],
                         "secret_1": room["LabyrinthSecretsKey0"]["Id"] if room["LabyrinthSecretsKey0"] else None,
                         "secret_2": room["LabyrinthSecretsKey1"]["Id"] if room["LabyrinthSecretsKey1"] else None,
                         "override": next(
                             iter(override["Id1"] for override in room["LabyrinthNodeOverridesKeys"]), None
                         ),
-                        "areas": self.areas(room["LabyrinthAreasKey"], row["Unknown0"]),
+                        "areas": self.areas(room["LabyrinthAreasKey"], row["Difficulty"]),
                     }
                     for room in layouts.index["LabyrinthSectionKey"][row]
                 ],
