@@ -296,6 +296,11 @@ class GemConverter:
         for k in gesspl["AdditionalFlags"]:
             stats.append({"id": k["Id"], "value": 1, "type": "flag"})
 
+        # Without PrimaryStatSetStats the set still adds to the primary set's values, but the game only shows
+        # lines for the set's own stats (Earthquake's Aftershock doesn't repeat Impact's lines)
+        label = gess["Label"]
+        prints_only = {stat["id"] for stat in stats} if label and not label["PrimaryStatSetStats"] else None
+
         # copy stats from primary stat set
         if gess != primary_gess:
             ignored_stats = gess["IgnoredStats"]
@@ -338,6 +343,8 @@ class GemConverter:
 
             for i, stats in enumerate(trans.found_ids):
                 stats = [stat for stat in stats if value_map.get(stat, None)]
+                if prints_only is not None and prints_only.isdisjoint(stats):
+                    continue
                 key = "\n".join(stats)
                 stat_text[key] = trans.found_lines[i]
                 stat_order[key] = trans.tf_indices[i]
