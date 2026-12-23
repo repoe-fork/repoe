@@ -189,12 +189,18 @@ class GemConverter:
             stat_conversions[in_stat["Id"]] = out_stat["Id"]
         skill_totem_id = active_skill["SkillTotemId"]
         is_skill_totem = skill_totem_id is not None and skill_totem_id in self._skill_totem_life_multipliers
+        weapon_requirement = active_skill["WeaponRequirements"]
+        weapon_restrictions = (
+            [wieldable["ItemClass"]["Id"] for wieldable in weapon_requirement["WieldableClasses"]]
+            if weapon_requirement
+            else []
+        )
         r = {
             "id": active_skill["Id"],
             "display_name": active_skill["DisplayedName"],
             "description": active_skill["Description"],
             "types": self._select_active_skill_types(active_skill["ActiveSkillTypes"]),
-            "weapon_restrictions": [],  # TODO: ActiveSkillWeaponRequirement.dat
+            "weapon_restrictions": weapon_restrictions,
             "is_skill_totem": is_skill_totem,
             "is_manually_casted": active_skill["IsManuallyCasted"],
             "stat_conversions": stat_conversions,
