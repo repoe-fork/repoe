@@ -91,8 +91,8 @@ class world_areas(Parser_Module):
 
     def process_pack(self, pack: DatRecord):
         result = {key: self.process_value(pack[map_key(key)]) for key in PACK_KEYS}
-        result["min_count"] = pack["Unknown1"] + pack["Unknown0"]
-        result["max_count"] = pack["Unknown2"] + pack["Unknown0"]
+        result["min_count"] = pack["MinCount"] + pack["StaticCount"]
+        result["max_count"] = pack["MaxCount"] + pack["StaticCount"]
         result["tags"] = self.process_value(pack["TagsKeys"])
         if pack in self.pack_entries.index["MonsterPacksKey"]:
             result["monsters"] = {
