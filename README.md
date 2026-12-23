@@ -22,6 +22,10 @@ When running locally generated json data is exported to ./RePoE/data/. Each file
 formatted and a compact version. The formatted versions complement their descriptions
 in the [RePoE/docs](RePoE/docs) folder.
 
+When exporting from a CDN URL, pass `--cache-dir <path>` to reuse completely downloaded
+index and bundle files across runs. Cache entries are keyed by URL, so files from a different
+game version are not reused; incomplete downloads are not added to the cache.
+
 For hosted data exports see the
 [gh-pages](https://repoe-fork.github.io/) index.
 

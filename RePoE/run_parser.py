@@ -43,12 +43,13 @@ def main():
     parser.add_argument("-2", "--poe2", action=argparse.BooleanOptionalAction)
     parser.add_argument("-f", "--file", help="path to your Content.ggpk file")
     parser.add_argument("-o", "--outdir", help="output directory")
+    parser.add_argument("--cache-dir", help="directory for caching downloaded CDN files")
     parser.add_argument("-l", "--language", default="English", choices=list(LANGS.keys()) + ["all"])
     parser.add_argument("-rf", "--resume-from", default=None, choices=module_names)
     args = parser.parse_args()
 
     print("Loading GGPK ...", end="", flush=True)
-    file_system = load_file_system(args.file or get_cdn_url(2 if args.poe2 else 1))
+    file_system = load_file_system(args.file or get_cdn_url(2 if args.poe2 else 1), download_cache_dir=args.cache_dir)
     print(" Done!")
 
     modules = modules2 if args.poe2 else modules1
