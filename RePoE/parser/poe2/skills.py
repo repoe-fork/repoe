@@ -296,9 +296,10 @@ class GemConverter:
         for k in gesspl["AdditionalFlags"]:
             stats.append({"id": k["Id"], "value": 1, "type": "flag"})
 
-        # When the label's Flag1 is false the set still adds to the primary set's values, but the game only
-        # shows lines for the set's own stats (Earthquake's Aftershock doesn't repeat Impact's lines)
-        prints_only = {stat["id"] for stat in stats} if gess["Label"] and not gess["Label"]["Flag1"] else None
+        # Without PrimaryStatSetStats the set still adds to the primary set's values, but the game only shows
+        # lines for the set's own stats (Earthquake's Aftershock doesn't repeat Impact's lines)
+        label = gess["Label"]
+        prints_only = {stat["id"] for stat in stats} if label and not label["PrimaryStatSetStats"] else None
 
         # copy stats from primary stat set
         if gess != primary_gess:
