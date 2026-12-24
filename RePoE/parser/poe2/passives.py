@@ -1,4 +1,5 @@
 import os.path
+from collections import defaultdict
 
 from PyPoE.poe.file.psg2 import PSGFile
 from PyPoE.poe.file.translations import TranslationFileCache
@@ -31,7 +32,7 @@ TRANSLATION_FILES = {
 }
 
 
-def passive(row, translation_file, lang):
+def passive(row, translation_file, lang, variants):
     result = {k: row[col] for col, k in PASSIVE_COLS.items()}
     if row["PassiveSkillBuffs"]:
         result["buff_definitions"] = [buff["BuffDefinitionsKey"]["Id"] for buff in row["PassiveSkillBuffsKeys"]]
@@ -47,6 +48,8 @@ def passive(row, translation_file, lang):
         result["atlas_subtree"] = atlas_subtree(row["AtlasSubTree"])
     stats = dict(zip([stat["Id"] for stat in row["Stats"]], [row[f"Stat{i}Value"] for i in range(1, 5)]))
     result["stats"] = stats
+    if row["VariantType"]:
+        result["variants"] = [variant["PassiveSkillGraphId"] for variant in variants[row["VariantType"]["Id"]]]
     if translation_file:
         result["stat_text"] = translation_file.get_translation(stats.keys(), stats, lang=lang)
     return result
@@ -96,6 +99,9 @@ class passives(Parser_Module):
         if "PassiveSkillGraphId" not in all_passives.index:
             all_passives.build_index("PassiveSkillGraphId")
         self.index = all_passives.index["PassiveSkillGraphId"]
+        variants = defaultdict(list)
+        for row in self.relational_reader["PassiveSkillVariants.dat64"]:
+            variants[row["Type"]["Id"]].append(row["Variant"])
         for tree in self.relational_reader["PassiveSkillTrees.dat64"]:
             tf_name = TRANSLATION_FILES.get(tree["Name"]["Id"], None)
             tf = self.get_cache(TranslationFileCache)[tf_name] if tf_name else None
@@ -103,7 +109,7 @@ class passives(Parser_Module):
             nodes = {}
             for p in psg.root_passives:
                 if p not in nodes:
-                    nodes[p] = passive(self.index[p], tf, self.language)
+                    nodes[p] = passive(self.index[p], tf, self.language, variants)
             groups = []
             for group in psg.groups:
                 groups.append(
@@ -125,7 +131,12 @@ class passives(Parser_Module):
                 )
                 for node in group.nodes:
                     if node.passive_skill not in nodes:
-                        nodes[node.passive_skill] = passive(self.index[node.passive_skill], tf, self.language)
+                        nodes[node.passive_skill] = passive(self.index[node.passive_skill], tf, self.language, variants)
+            # the options of "select one" passives aren't placed on the tree
+            for node in list(nodes.values()):
+                for variant in node.get("variants", []):
+                    if variant not in nodes:
+                        nodes[variant] = passive(self.index[variant], tf, self.language, variants)
             write_any_json(
                 {
                     "title": tree["Name"]["Text"],
