@@ -57,6 +57,10 @@ def _handle_dict(representative: Dict[str, Any], per_level: List[Dict[str, Any]]
         else:
             cleared = False
 
+    # a key the first level doesn't have must stay on the levels that do
+    if any(k not in representative for pl in per_level for k in pl):
+        cleared = False
+
     for k in cleared_keys:
         for pl in per_level:
             del pl[k]
