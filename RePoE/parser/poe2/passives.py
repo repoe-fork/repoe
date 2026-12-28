@@ -1,8 +1,11 @@
 import os.path
 from collections import defaultdict
+from typing import Any
 
+from PyPoE.poe.file.dat import DatReader
 from PyPoE.poe.file.psg2 import PSGFile
 from PyPoE.poe.file.translations import TranslationFileCache
+
 from RePoE.parser import Parser_Module
 from RePoE.parser.util import call_with_default_args, write_any_json
 
@@ -83,6 +86,13 @@ def uiart(row):
     return result
 
 
+def get_variants(variants_dat: DatReader) -> defaultdict[Any, list]:
+    variants = defaultdict(list)
+    for row in variants_dat:
+        variants[row["Type"]["Id"]].append(row["Variant"])
+    return variants
+
+
 def frame_art(row):
     if not row:
         return None
@@ -99,9 +109,7 @@ class passives(Parser_Module):
         if "PassiveSkillGraphId" not in all_passives.index:
             all_passives.build_index("PassiveSkillGraphId")
         self.index = all_passives.index["PassiveSkillGraphId"]
-        variants = defaultdict(list)
-        for row in self.relational_reader["PassiveSkillVariants.dat64"]:
-            variants[row["Type"]["Id"]].append(row["Variant"])
+        variants = get_variants(self.relational_reader["PassiveSkillVariants.dat64"])
         for tree in self.relational_reader["PassiveSkillTrees.dat64"]:
             tf_name = TRANSLATION_FILES.get(tree["Name"]["Id"], None)
             tf = self.get_cache(TranslationFileCache)[tf_name] if tf_name else None
